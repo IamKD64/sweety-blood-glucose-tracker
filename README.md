@@ -1,8 +1,29 @@
 # Sweety – Blood Glucose Tracker
 
-A full-stack blood glucose tracking application that helps users record, manage, and monitor their daily glucose readings through a simple dashboard and reporting interface.
+A full-stack blood glucose tracking application that helps users record, manage, and monitor their daily glucose readings through a dashboard and reporting interface.
 
 Built as part of the **Kenpath Junior Full Stack Developer Assignment**.
+
+## Live Demo
+
+**Live Application:** [Sweety – Blood Glucose Tracker](https://sweety-frontend-xney.onrender.com)
+
+**Backend API:** [Sweety API](https://sweety-api-j352.onrender.com)
+
+**API Health Check:** [Check API Status](https://sweety-api-j352.onrender.com/api/health)
+
+**GitHub Repository:** [IamKD64/sweety-blood-glucose-tracker](https://github.com/IamKD64/sweety-blood-glucose-tracker)
+
+The application is deployed using Render, with PostgreSQL hosted on Neon.
+
+### Demo Account
+
+| Field | Value |
+|---|---|
+| Email | demo@sweety.com |
+| Password | Demo12345 |
+
+These credentials are provided for demonstration purposes only. Do not use this account for personal or sensitive health information.
 
 ---
 
@@ -10,7 +31,7 @@ Built as part of the **Kenpath Junior Full Stack Developer Assignment**.
 
 Sweety allows users to securely maintain their blood glucose records, track recent trends, and review summaries over different reporting periods.
 
-The application provides authentication, reading management, validation, and reporting features, backed by a PostgreSQL database and a REST API.
+The application provides authentication, reading management, validation, and reporting features, backed by PostgreSQL and a REST API.
 
 ## Features
 
@@ -114,6 +135,8 @@ The application provides authentication, reading management, validation, and rep
 | Authentication | JWT, bcrypt |
 | Validation | Zod |
 | API Testing | Vitest, Supertest |
+| Hosting | Render |
+| Database Hosting | Neon |
 | Version Control | Git, GitHub |
 
 ---
@@ -125,16 +148,15 @@ sweety-blood-glucose-tracker/
 │
 ├── client/
 │   ├── public/
-│   ├── src/
-│   │   ├── api/
-│   │   ├── assets/
-│   │   ├── context/
-│   │   ├── pages/
-│   │   ├── App.jsx
-│   │   ├── App.css
-│   │   ├── index.css
-│   │   └── main.jsx
-│   └── package.json
+│   └── src/
+│       ├── api/
+│       ├── assets/
+│       ├── context/
+│       ├── pages/
+│       ├── App.jsx
+│       ├── App.css
+│       ├── index.css
+│       └── main.jsx
 │
 ├── server/
 │   ├── db/
@@ -158,17 +180,15 @@ sweety-blood-glucose-tracker/
 
 ---
 
-## Prerequisites
+## Local Installation and Setup
+
+### Prerequisites
 
 Make sure the following are installed:
 
-- Node.js (with npm)
+- Node.js and npm
 - PostgreSQL
 - Git
-
----
-
-## Installation and Setup
 
 ### 1. Clone the repository
 
@@ -185,7 +205,7 @@ Create a database named `sweety`:
 CREATE DATABASE sweety;
 ```
 
-Connect to the database and execute the schema file:
+Connect to the database and execute the schema file from the project root:
 
 ```bash
 psql -U postgres -d sweety -f server/db/schema.sql
@@ -209,9 +229,10 @@ Configure the following variables:
 DATABASE_URL=postgresql://postgres:YOUR_PASSWORD@localhost:5432/sweety
 JWT_SECRET=your_long_random_secret
 PORT=5000
+CLIENT_URL=http://localhost:5173
 ```
 
-Replace `YOUR_PASSWORD` with your local PostgreSQL password and set a secure JWT secret.
+Replace the database credentials with your local PostgreSQL details and use a strong, private JWT secret.
 
 **Important:** Never commit your actual `.env` file or expose database credentials.
 
@@ -233,14 +254,7 @@ node db/seed.js
 
 The seed script creates a demo account and sample glucose readings.
 
-**Demo account:**
-
-| Field | Value |
-|---|---|
-| Email | demo@sweety.com |
-| Password | Demo12345 |
-
-These credentials are intended for local development and demonstration.
+The demo credentials are listed in the Live Demo section above.
 
 ### 6. Start the backend
 
@@ -284,6 +298,52 @@ http://localhost:5173
 ```
 
 Open the URL in your browser to use Sweety.
+
+---
+
+## Production Deployment
+
+Sweety is deployed using the following architecture:
+
+| Component | Platform |
+|---|---|
+| React frontend | Render Static Site |
+| Express backend | Render Web Service |
+| PostgreSQL database | Neon |
+
+### Backend Environment Variables
+
+Configure these variables in the Render backend service:
+
+| Variable | Description |
+|---|---|
+| `DATABASE_URL` | Neon PostgreSQL connection string |
+| `JWT_SECRET` | Secure randomly generated secret |
+| `CLIENT_URL` | Deployed frontend URL |
+
+Current frontend origin:
+
+```text
+https://sweety-frontend-xney.onrender.com
+```
+
+### Frontend Environment Variables
+
+Configure the following variable in the Render frontend service:
+
+| Variable | Value |
+|---|---|
+| `VITE_API_URL` | `https://sweety-api-j352.onrender.com/api` |
+
+After changing frontend environment variables, trigger a new deployment so Vite includes the updated configuration.
+
+### Deployment Notes
+
+- The frontend and backend are deployed as separate Render services.
+- CORS is configured through the backend's `CLIENT_URL` environment variable.
+- The frontend API endpoint is configured through `VITE_API_URL`.
+- Render free web services may spin down after inactivity. The first request after inactivity can take longer while the service wakes up.
+- Never commit or publish database connection strings, JWT secrets, or other credentials.
 
 ---
 
@@ -333,8 +393,6 @@ The application uses two main tables.
 
 ### Users
 
-Stores account information.
-
 | Column | Description |
 |---|---|
 | id | Primary key |
@@ -343,8 +401,6 @@ Stores account information.
 | password_hash | Bcrypt-hashed password |
 
 ### Readings
-
-Stores blood glucose records.
 
 | Column | Description |
 |---|---|
@@ -369,14 +425,14 @@ cd server
 npm test
 ```
 
-The current backend test suite covers:
+The backend test suite covers:
 
 - API health check.
 - Registration validation.
 - Login validation.
 - Unauthorized access to protected reading endpoints.
 
-The backend test suite has been executed successfully with all four tests passing.
+The backend test suite has previously been executed successfully with all four tests passing.
 
 Frontend automated tests are not currently configured.
 
@@ -399,11 +455,12 @@ Frontend automated tests are not currently configured.
 ## Possible Future Improvements
 
 - Pagination for larger reading histories.
-- Interactive charts and trend visualizations.
+- Interactive chart library integration.
 - Automated frontend component testing.
 - Docker Compose for easier environment setup.
-- Additional reporting and export options.
-- Reminder notifications for scheduled glucose readings.
+- Redis caching and cache invalidation.
+- Background reminders for scheduled glucose readings.
+- Role-based access for healthcare professionals.
 
 ---
 
