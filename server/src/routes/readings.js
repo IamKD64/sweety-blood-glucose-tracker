@@ -15,10 +15,29 @@ const allowedSlots = [
   'after_dinner',
 ];
 
+const slotNames = {
+  morning: 'a Morning (fasting)',
+  after_breakfast: 'an After breakfast',
+  after_lunch: 'an After lunch',
+  after_dinner: 'an After dinner',
+};
+
+const duplicateMessage = (slot) =>
+  `You already have ${slotNames[slot]} reading for this date.`;
+
+const rangeMessage = 'Value must be between 40 and 600 mg/dl.';
+
 const readingSchema = z.object({
   reading_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Date must use YYYY-MM-DD format.'),
   slot: z.enum(allowedSlots),
-  value: z.number().int().min(40).max(600),
+  value: z
+    .number({
+      error: (issue) =>
+        issue.input == null ? 'Please enter a glucose value.' : rangeMessage,
+    })
+    .int(rangeMessage)
+    .min(40, rangeMessage)
+    .max(600, rangeMessage),
 });
 
 function validateDate(date) {
@@ -70,11 +89,21 @@ router.post('/', async (req, res) => {
 
   if (!validateDate(reading_date)) {
     return res.status(400).json({
-      error: 'Please enter a valid date that is not in the future.',
+      error: 'Date cannot be in the future.',
     });
   }
 
   try {
+    const existing = await pool.query(
+      `SELECT COUNT(*)::int AS count FROM readings
+       WHERE user_id = $1 AND reading_date = $2`,
+      [req.userId, reading_date]
+    );
+
+    if (existing.rows[0].count >= 4) {
+      return res.status(409).json({ error: 'You can add only 4 readings per day.' });
+    }
+
     const inserted = await pool.query(
       `INSERT INTO readings (user_id, reading_date, slot, value)
        VALUES ($1, $2, $3, $4)
@@ -89,7 +118,7 @@ router.post('/', async (req, res) => {
   } catch (error) {
     if (error.code === '23505') {
       return res.status(409).json({
-        error: 'A reading already exists for this slot and date.',
+        error: duplicateMessage(slot),
       });
     }
 
@@ -118,7 +147,7 @@ router.put('/:id', async (req, res) => {
 
   if (!validateDate(reading_date)) {
     return res.status(400).json({
-      error: 'Please enter a valid date that is not in the future.',
+      error: 'Date cannot be in the future.',
     });
   }
 
@@ -142,7 +171,7 @@ router.put('/:id', async (req, res) => {
   } catch (error) {
     if (error.code === '23505') {
       return res.status(409).json({
-        error: 'A reading already exists for this slot and date.',
+        error: duplicateMessage(slot),
       });
     }
 

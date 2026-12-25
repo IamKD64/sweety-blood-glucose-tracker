@@ -178,7 +178,7 @@ export default function Dashboard() {
     const payload = {
       reading_date: date,
       slot,
-      value: Number(value),
+      value: value === '' ? null : Number(value),
     };
 
     try {
@@ -300,7 +300,7 @@ export default function Dashboard() {
             Record your blood glucose level in mg/dL.
           </p>
 
-          <form className="reading-form" onSubmit={handleSubmit}>
+          <form className="reading-form" onSubmit={handleSubmit} noValidate>
             <label>
               Reading date
               <input

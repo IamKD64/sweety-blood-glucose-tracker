@@ -35,7 +35,6 @@ The application provides authentication, reading management, validation, and rep
 ### Dashboard
 - Overview of recorded readings.
 - Latest glucose reading.
-- Average glucose reading.
 - Recent glucose trend.
 - Reading history with edit and delete actions.
 
@@ -129,10 +128,8 @@ sweety-blood-glucose-tracker/
 │   ├── src/
 │   │   ├── api/
 │   │   ├── assets/
-│   │   ├── components/
 │   │   ├── context/
 │   │   ├── pages/
-│   │   ├── tests/
 │   │   ├── App.jsx
 │   │   ├── App.css
 │   │   ├── index.css
@@ -145,11 +142,8 @@ sweety-blood-glucose-tracker/
 │   │   └── seed.js
 │   ├── src/
 │   │   ├── config/
-│   │   ├── controllers/
 │   │   ├── middleware/
 │   │   ├── routes/
-│   │   ├── services/
-│   │   ├── validators/
 │   │   ├── app.js
 │   │   └── server.js
 │   ├── tests/

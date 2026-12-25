@@ -155,7 +155,8 @@ router.get('/monthly', async (req, res) => {
     return res.json({
       period: 'previous-month',
       start_date: start,
-      end_date: end,
+      // the query excludes `end`, so show the day before it
+      end_date: new Date(Date.parse(end) - 86400000).toISOString().slice(0, 10),
       summary,
     });
   } catch (error) {

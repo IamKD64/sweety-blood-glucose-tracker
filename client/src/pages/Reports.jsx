@@ -135,10 +135,16 @@ export default function Reports() {
               {period !== 'daily' && (
                 <p className="panel-description">
                   {report.start_date} to {report.end_date}
-                  {period === 'previous' ? ' (end date exclusive)' : ''}
                 </p>
               )}
             </section>
+
+            {summary?.count === 0 && (
+              <div className="panel empty-state">
+                <h3>No readings for this period</h3>
+                <p>Try another date or add a reading.</p>
+              </div>
+            )}
 
             <section className="summary-grid">
               {cards.map((card) => (
